@@ -4,7 +4,7 @@ import (
 	"encoding/binary"
 	"testing"
 
-	"github.com/cryptography-class/aes-des-manipulator/internal/testutil"
+	"github.com/ItakawaM/go-aes-des/internal/testutil"
 )
 
 func TestSubWord(t *testing.T) {

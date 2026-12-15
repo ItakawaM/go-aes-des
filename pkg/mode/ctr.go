@@ -5,8 +5,8 @@ import (
 	"crypto/subtle"
 	"fmt"
 
-	"github.com/cryptography-class/aes-des-manipulator/internal/counter"
-	"github.com/cryptography-class/aes-des-manipulator/pkg/block"
+	"github.com/ItakawaM/go-aes-des/internal/counter"
+	"github.com/ItakawaM/go-aes-des/pkg/block"
 )
 
 // TODO: MAYBE PRECOMPUTE FOR LARGE BLOCKS AFTER PROFILING

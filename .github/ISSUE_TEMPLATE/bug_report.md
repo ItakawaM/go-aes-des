@@ -11,21 +11,26 @@ type: Bug
 **Describe the bug**
 A clear and concise description of what the bug is.
 
+**Affected package**
+e.g. `pkg/block/aes`, `pkg/block/des`, `pkg/mode`, `pkg/aead/gcm`, `pkg/padding`
+
 **To Reproduce**
-Steps to reproduce the behavior:
-1. Create file '...'
-2. Run '...'
-3. See error/unexpected behaviour
+A minimal Go snippet that reproduces the issue (key, IV/nonce, input and the calls made):
+
+```go
+// ...
+```
 
 **Expected behavior**
-A clear and concise description of what you expected to happen.
+What you expected to happen (e.g. expected ciphertext/plaintext, tag or error).
 
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
+**Actual behavior**
+What happened instead (output, returned error or panic message).
 
-**Desktop (please complete the following information):**
- - OS: [e.g. Windows]
- - Terminal: [e.g. Windows Terminal]
+**Environment (please complete the following information):**
+ - Module version / commit: [e.g. v0.1.0 or a commit hash]
+ - Go version: [output of `go version`]
+ - OS/Arch: [e.g. linux/amd64, windows/arm64]
 
 **Additional context**
 Add any other context about the problem here.

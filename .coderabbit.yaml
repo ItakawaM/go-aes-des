@@ -17,7 +17,7 @@ reviews:
     Write a concise summary for reviewers.
         1. Start with a 1-2 sentence executive summary of the business or technical goal.
         2. Group the technical changes into bulleted categories: Features, Fixes, Refactoring, and Chores.
-        3. Explicitly flag any of the following if present: changes to cryptographic primitives or key sizes, key/nonce/IV generation or storage, and new CLI flags that accept secrets.
+        3. Explicitly flag any of the following if present: changes to cryptographic primitives or key sizes or key/nonce/IV generation.
         4. Do NOT list file-by-file changes (the walkthrough covers that). Keep it high-level.
   high_level_summary_in_walkthrough: true
 
@@ -48,16 +48,6 @@ reviews:
         - Flag secret/key comparison using `==`, `bytes.Equal`, or `strings.Compare` — must use `crypto/subtle.ConstantTimeCompare` or `hmac.Equal` to avoid timing side-channels
         - Check that key material is not logged, printed, or included in error messages, and is zeroed/cleared from memory after use where feasible
         - Flag insufficient key sizes for the algorithm in use (e.g. RSA < 2048, symmetric keys < 128 bits) or use of algorithms without a documented security rationale
-
-    - path: "cmd/**/*.go"
-      instructions: |
-        Review this Cobra CLI command code. Specifically:
-        - Flag secrets (passwords, private keys, passphrases) accepted via command-line flags — these leak through shell history and process listings (`ps`); prefer prompting via stdin (with echo disabled, e.g. `golang.org/x/term.ReadPassword`), an env var, or a file path flag instead
-        - Check flag/argument validation happens before any cryptographic operation runs (`cobra.ExactArgs`, `MarkFlagRequired`, explicit checks in `PreRunE`)
-        - Prefer `RunE` over `Run` so errors propagate through Cobra's error handling instead of the command silently doing nothing or calling `os.Exit` directly
-        - Avoid `os.Exit`/`log.Fatal` inside `RunE`/`PreRunE`; return an error so cleanup (deferred key zeroing, temp file removal) still runs
-        - Check that file path flags for key/output material validate paths (no unintended overwrite of existing keys, no path traversal from user input)
-        - Check help text and flag descriptions clearly state units/formats (e.g. hex vs base64 vs raw bytes) to prevent user error with cryptographic material
 
   auto_review:
     enabled: true

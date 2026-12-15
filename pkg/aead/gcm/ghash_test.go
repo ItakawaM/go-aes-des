@@ -4,7 +4,7 @@ import (
 	"embed"
 	"testing"
 
-	"github.com/cryptography-class/aes-des-manipulator/internal/testutil"
+	"github.com/ItakawaM/go-aes-des/internal/testutil"
 )
 
 //go:embed testdata/ghash/*.rsp

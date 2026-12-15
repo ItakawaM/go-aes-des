@@ -3,45 +3,35 @@ package des
 import (
 	std "crypto/des"
 	"testing"
+
+	"github.com/ItakawaM/go-aes-des/pkg/block"
 )
 
-func BenchmarkCryptoNewDES(b *testing.B) {
-	key := []byte{0x13, 0x34, 0x57, 0x79, 0x9B, 0xBC, 0xDF, 0xF1}
-
-	b.ReportAllocs()
-	for b.Loop() {
-		_, err := std.NewCipher(key)
-		if err != nil {
-			b.Fatal(err)
-		}
-	}
+type Implementation struct {
+	name string
+	new  func(key []byte) (block.Cipher, error)
 }
 
-func BenchmarkCustomNewDES(b *testing.B) {
-	key := []byte{0x13, 0x34, 0x57, 0x79, 0x9B, 0xBC, 0xDF, 0xF1}
-
-	b.ReportAllocs()
-	for b.Loop() {
-		_, err := NewDES(key)
-		if err != nil {
-			b.Fatal(err)
-		}
-	}
+var Implementations = []Implementation{
+	{"crypto", func(key []byte) (block.Cipher, error) { return std.NewCipher(key) }},
+	{"custom", func(key []byte) (block.Cipher, error) { return NewDES(key) }},
 }
 
-func BenchmarkCryptoDESEncrypt(b *testing.B) {
-	key := []byte{0x13, 0x34, 0x57, 0x79, 0x9B, 0xBC, 0xDF, 0xF1}
-	src := []byte{0x85, 0xE8, 0x13, 0x54, 0x0F, 0x0A, 0xB4, 0x05}
-	dst := make([]byte, BlockSize)
+var (
+	BenchKey   = []byte{0x13, 0x34, 0x57, 0x79, 0x9B, 0xBC, 0xDF, 0xF1}
+	BenchBlock = []byte{0x85, 0xE8, 0x13, 0x54, 0x0F, 0x0A, 0xB4, 0x05}
+)
 
-	d, err := std.NewCipher(key)
-	if err != nil {
-		b.Fatal(err)
-	}
-
-	b.ReportAllocs()
-	for b.Loop() {
-		d.Encrypt(dst, src)
+func BenchmarkNewDES(b *testing.B) {
+	for _, im := range Implementations {
+		b.Run("implementation="+im.name, func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				if _, err := im.new(BenchKey); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
 	}
 }
 
@@ -51,35 +41,21 @@ func BenchmarkCryptoDESEncrypt(b *testing.B) {
 // BenchmarkCustomDESEncrypt-8      1000000              1160 ns/op               0 B/op          0 allocs/op
 // after feature/des-optimizations:
 // BenchmarkCustomDESEncrypt-8     11139744               136.1 ns/op             0 B/op          0 allocs/op
-func BenchmarkCustomDESEncrypt(b *testing.B) {
-	key := []byte{0x13, 0x34, 0x57, 0x79, 0x9B, 0xBC, 0xDF, 0xF1}
-	src := []byte{0x85, 0xE8, 0x13, 0x54, 0x0F, 0x0A, 0xB4, 0x05}
-	dst := make([]byte, BlockSize)
+func BenchmarkEncrypt(b *testing.B) {
+	for _, im := range Implementations {
+		b.Run("implementation="+im.name, func(b *testing.B) {
+			c, err := im.new(BenchKey)
+			if err != nil {
+				b.Fatal(err)
+			}
+			dst := make([]byte, BlockSize)
 
-	d, err := NewDES(key)
-	if err != nil {
-		b.Fatal(err)
-	}
-
-	b.ReportAllocs()
-	for b.Loop() {
-		d.Encrypt(dst, src)
-	}
-}
-
-func BenchmarkCryptoDESDecrypt(b *testing.B) {
-	key := []byte{0x13, 0x34, 0x57, 0x79, 0x9B, 0xBC, 0xDF, 0xF1}
-	src := []byte{0x85, 0xE8, 0x13, 0x54, 0x0F, 0x0A, 0xB4, 0x05}
-	dst := make([]byte, BlockSize)
-
-	d, err := std.NewCipher(key)
-	if err != nil {
-		b.Fatal(err)
-	}
-
-	b.ReportAllocs()
-	for b.Loop() {
-		d.Decrypt(dst, src)
+			b.SetBytes(BlockSize)
+			b.ReportAllocs()
+			for b.Loop() {
+				c.Encrypt(dst, BenchBlock)
+			}
+		})
 	}
 }
 
@@ -89,19 +65,21 @@ func BenchmarkCryptoDESDecrypt(b *testing.B) {
 // BenchmarkCustomDESDecrypt-8       995337              1168 ns/op               0 B/op          0 allocs/op
 // after feature/des-optimizations:
 // BenchmarkCustomDESDecrypt-8     10998619               111.5 ns/op             0 B/op          0 allocs/op
-func BenchmarkCustomDESDecrypt(b *testing.B) {
-	key := []byte{0x13, 0x34, 0x57, 0x79, 0x9B, 0xBC, 0xDF, 0xF1}
-	src := []byte{0x85, 0xE8, 0x13, 0x54, 0x0F, 0x0A, 0xB4, 0x05}
-	dst := make([]byte, BlockSize)
+func BenchmarkDecrypt(b *testing.B) {
+	for _, im := range Implementations {
+		b.Run("implementation="+im.name, func(b *testing.B) {
+			c, err := im.new(BenchKey)
+			if err != nil {
+				b.Fatal(err)
+			}
+			dst := make([]byte, BlockSize)
 
-	d, err := NewDES(key)
-	if err != nil {
-		b.Fatal(err)
-	}
-
-	b.ReportAllocs()
-	for b.Loop() {
-		d.Decrypt(dst, src)
+			b.SetBytes(BlockSize)
+			b.ReportAllocs()
+			for b.Loop() {
+				c.Decrypt(dst, BenchBlock)
+			}
+		})
 	}
 }
 
@@ -112,11 +90,7 @@ func BenchmarkCustomDESDecrypt(b *testing.B) {
 // after feature/des-optimizations:
 // BenchmarkFeistelNetwork-8       15255296                80.45 ns/op            0 B/op          0 allocs/op
 func BenchmarkFeistelNetwork(b *testing.B) {
-	key := []byte{0x13, 0x34, 0x57, 0x79, 0x9B, 0xBC, 0xDF, 0xF1}
-	in := uint64(0) << 32
-	subkey := uint64(0) << 48
-
-	d, err := NewDES(key)
+	d, err := NewDES(BenchKey)
 	if err != nil {
 		b.Fatal(err)
 	}
@@ -125,6 +99,9 @@ func BenchmarkFeistelNetwork(b *testing.B) {
 	if !ok {
 		b.Fatal("NewDES() did not return a des")
 	}
+
+	in := uint64(0) << 32
+	subkey := uint64(0) << 48
 
 	b.ReportAllocs()
 	for b.Loop() {

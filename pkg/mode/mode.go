@@ -1,7 +1,7 @@
 // Package mode defines different crypting modes.
 package mode
 
-import "github.com/cryptography-class/aes-des-manipulator/internal/overlap"
+import "github.com/ItakawaM/go-aes-des/internal/overlap"
 
 // Crypter is the interface implemented by crypting modes.
 type Crypter interface {

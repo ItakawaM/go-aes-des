@@ -3,9 +3,9 @@ package mode
 import (
 	"testing"
 
-	"github.com/cryptography-class/aes-des-manipulator/internal/testutil"
-	"github.com/cryptography-class/aes-des-manipulator/pkg/block"
-	"github.com/cryptography-class/aes-des-manipulator/pkg/block/des"
+	"github.com/ItakawaM/go-aes-des/internal/testutil"
+	"github.com/ItakawaM/go-aes-des/pkg/block"
+	"github.com/ItakawaM/go-aes-des/pkg/block/des"
 )
 
 func TestNewECBDecrypter(t *testing.T) {

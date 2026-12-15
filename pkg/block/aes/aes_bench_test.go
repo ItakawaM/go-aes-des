@@ -5,15 +5,15 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/cryptography-class/aes-des-manipulator/pkg/block"
+	"github.com/ItakawaM/go-aes-des/pkg/block"
 )
 
-type Implementation struct {
+type implementation struct {
 	name string
 	new  func(key []byte) (block.Cipher, error)
 }
 
-var Implementations = []Implementation{
+var implementations = []implementation{
 	{
 		name: "crypto",
 		new:  func(key []byte) (block.Cipher, error) { return std.NewCipher(key) },
@@ -24,7 +24,7 @@ var Implementations = []Implementation{
 	},
 }
 
-var BenchVectors = []struct {
+var benchVectors = []struct {
 	name       string
 	keyLen     int
 	ciphertext []byte
@@ -46,9 +46,9 @@ var BenchVectors = []struct {
 	},
 }
 
-var BenchPlaintext = []byte{0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff}
+var benchPlaintext = []byte{0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff}
 
-func BenchKey(n int) []byte {
+func benchKey(n int) []byte {
 	key := make([]byte, n)
 	for i := range key {
 		key[i] = byte(i)
@@ -58,9 +58,9 @@ func BenchKey(n int) []byte {
 }
 
 func BenchmarkNewCipher(b *testing.B) {
-	for _, v := range BenchVectors {
-		key := BenchKey(v.keyLen)
-		for _, im := range Implementations {
+	for _, v := range benchVectors {
+		key := benchKey(v.keyLen)
+		for _, im := range implementations {
 			b.Run(fmt.Sprintf("%s/implementation=%s", v.name, im.name), func(b *testing.B) {
 				b.ReportAllocs()
 				for b.Loop() {
@@ -74,9 +74,9 @@ func BenchmarkNewCipher(b *testing.B) {
 }
 
 func BenchmarkEncrypt(b *testing.B) {
-	for _, v := range BenchVectors {
-		key := BenchKey(v.keyLen)
-		for _, im := range Implementations {
+	for _, v := range benchVectors {
+		key := benchKey(v.keyLen)
+		for _, im := range implementations {
 			b.Run(fmt.Sprintf("%s/implementation=%s", v.name, im.name), func(b *testing.B) {
 				c, err := im.new(key)
 				if err != nil {
@@ -87,7 +87,7 @@ func BenchmarkEncrypt(b *testing.B) {
 				b.SetBytes(BlockSize)
 				b.ReportAllocs()
 				for b.Loop() {
-					c.Encrypt(dst, BenchPlaintext)
+					c.Encrypt(dst, benchPlaintext)
 				}
 			})
 		}
@@ -95,9 +95,9 @@ func BenchmarkEncrypt(b *testing.B) {
 }
 
 func BenchmarkDecrypt(b *testing.B) {
-	for _, v := range BenchVectors {
-		key := BenchKey(v.keyLen)
-		for _, im := range Implementations {
+	for _, v := range benchVectors {
+		key := benchKey(v.keyLen)
+		for _, im := range implementations {
 			b.Run(fmt.Sprintf("%s/implementation=%s", v.name, im.name), func(b *testing.B) {
 				c, err := im.new(key)
 				if err != nil {

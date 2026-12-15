@@ -52,7 +52,7 @@ func (r *Record) Hex(key string, allowed ...int) ([]byte, error) {
 
 	b, err := hex.DecodeString(raw)
 	if err != nil {
-		return nil, fmt.Errorf("%s: %s is not a valid hex string: %v", key, raw, err)
+		return nil, fmt.Errorf("%s: %s is not a valid hex string: %w", key, raw, err)
 	}
 
 	if len(allowed) == 0 {

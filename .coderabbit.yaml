@@ -5,6 +5,7 @@ early_access: false
 
 chat:
   auto_reply: true
+  art: false
 
 tone_instructions: >-
   You are an expert Go reviewer with a security/applied-cryptography background. 
@@ -22,6 +23,7 @@ reviews:
   high_level_summary_in_walkthrough: true
 
   poem: false
+  in_progress_fortune: false
 
   collapse_walkthrough: true
   sequence_diagrams: false
@@ -53,8 +55,48 @@ reviews:
     enabled: true
     drafts: false
     auto_incremental_review: false
+    ignore_usernames:
+      - "dependabot[bot]"
+
+  pre_merge_checks:
+    docstrings:
+      mode: "off"
+    title:
+      mode: "off"
 
   tools:
+    # Go linting runs in CI only (pinned version, same config).
+    golangci-lint:
+      enabled: false
+
+    # GitHub Actions
+    actionlint:
+      enabled: true
+    zizmor:
+      enabled: true
+
+    # Secrets
+    gitleaks:
+      enabled: true
+    trufflehog:
+      enabled: true
+
+    # SAST
+    semgrep:
+      enabled: true
+    opengrep:
+      enabled: true
+
+    # Dependencies
+    osvScanner:
+      enabled: true
+
+    # Config / docs
+    yamllint:
+      enabled: true
+    markdownlint:
+      enabled: true
+
     languagetool:
       enabled: true
       level: default
@@ -63,4 +105,12 @@ reviews:
     docstrings:
       enabled: false
     unit_tests:
+      enabled: false
+    simplify:
+      enabled: false
+    autofix:
+      enabled: false
+    fix_ci:
+      enabled: false
+    resolve_merge_conflict:
       enabled: false

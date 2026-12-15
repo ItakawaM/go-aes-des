@@ -58,7 +58,7 @@ func mulX(e fieldElement) fieldElement {
 	low := (e.low >> 1) | (e.high << 63)
 
 	// folding is required when bit 127 of the element is set
-	high = high ^ ((0xE1 << 56) & mask)
+	high ^= (0xE1 << 56) & mask
 
 	return fieldElement{
 		high: high,

@@ -7,27 +7,27 @@ import (
 	"github.com/ItakawaM/go-aes-des/pkg/block"
 )
 
-type Implementation struct {
+type implementation struct {
 	name string
 	new  func(key []byte) (block.Cipher, error)
 }
 
-var Implementations = []Implementation{
+var implementations = []implementation{
 	{"crypto", func(key []byte) (block.Cipher, error) { return std.NewCipher(key) }},
 	{"custom", func(key []byte) (block.Cipher, error) { return NewDES(key) }},
 }
 
 var (
-	BenchKey   = []byte{0x13, 0x34, 0x57, 0x79, 0x9B, 0xBC, 0xDF, 0xF1}
-	BenchBlock = []byte{0x85, 0xE8, 0x13, 0x54, 0x0F, 0x0A, 0xB4, 0x05}
+	benchKey   = []byte{0x13, 0x34, 0x57, 0x79, 0x9B, 0xBC, 0xDF, 0xF1}
+	benchBlock = []byte{0x85, 0xE8, 0x13, 0x54, 0x0F, 0x0A, 0xB4, 0x05}
 )
 
 func BenchmarkNewDES(b *testing.B) {
-	for _, im := range Implementations {
+	for _, im := range implementations {
 		b.Run("implementation="+im.name, func(b *testing.B) {
 			b.ReportAllocs()
 			for b.Loop() {
-				if _, err := im.new(BenchKey); err != nil {
+				if _, err := im.new(benchKey); err != nil {
 					b.Fatal(err)
 				}
 			}
@@ -42,9 +42,9 @@ func BenchmarkNewDES(b *testing.B) {
 // after feature/des-optimizations:
 // BenchmarkCustomDESEncrypt-8     11139744               136.1 ns/op             0 B/op          0 allocs/op
 func BenchmarkEncrypt(b *testing.B) {
-	for _, im := range Implementations {
+	for _, im := range implementations {
 		b.Run("implementation="+im.name, func(b *testing.B) {
-			c, err := im.new(BenchKey)
+			c, err := im.new(benchKey)
 			if err != nil {
 				b.Fatal(err)
 			}
@@ -53,7 +53,7 @@ func BenchmarkEncrypt(b *testing.B) {
 			b.SetBytes(BlockSize)
 			b.ReportAllocs()
 			for b.Loop() {
-				c.Encrypt(dst, BenchBlock)
+				c.Encrypt(dst, benchBlock)
 			}
 		})
 	}
@@ -66,9 +66,9 @@ func BenchmarkEncrypt(b *testing.B) {
 // after feature/des-optimizations:
 // BenchmarkCustomDESDecrypt-8     10998619               111.5 ns/op             0 B/op          0 allocs/op
 func BenchmarkDecrypt(b *testing.B) {
-	for _, im := range Implementations {
+	for _, im := range implementations {
 		b.Run("implementation="+im.name, func(b *testing.B) {
-			c, err := im.new(BenchKey)
+			c, err := im.new(benchKey)
 			if err != nil {
 				b.Fatal(err)
 			}
@@ -77,7 +77,7 @@ func BenchmarkDecrypt(b *testing.B) {
 			b.SetBytes(BlockSize)
 			b.ReportAllocs()
 			for b.Loop() {
-				c.Decrypt(dst, BenchBlock)
+				c.Decrypt(dst, benchBlock)
 			}
 		})
 	}
@@ -90,7 +90,7 @@ func BenchmarkDecrypt(b *testing.B) {
 // after feature/des-optimizations:
 // BenchmarkFeistelNetwork-8       15255296                80.45 ns/op            0 B/op          0 allocs/op
 func BenchmarkFeistelNetwork(b *testing.B) {
-	d, err := NewDES(BenchKey)
+	d, err := NewDES(benchKey)
 	if err != nil {
 		b.Fatal(err)
 	}

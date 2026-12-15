@@ -1,7 +1,7 @@
 package mode
 
 import (
-	"github.com/cryptography-class/aes-des-manipulator/pkg/block"
+	"github.com/ItakawaM/go-aes-des/pkg/block"
 )
 
 // ecbEncrypter implements Crypter.

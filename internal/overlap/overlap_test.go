@@ -3,7 +3,7 @@ package overlap
 import (
 	"testing"
 
-	"github.com/cryptography-class/aes-des-manipulator/internal/testutil"
+	"github.com/ItakawaM/go-aes-des/internal/testutil"
 )
 
 func TestAnyOverlap(t *testing.T) {

@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"math/bits"
 
-	"github.com/cryptography-class/aes-des-manipulator/internal/overlap"
-	"github.com/cryptography-class/aes-des-manipulator/pkg/block"
+	"github.com/ItakawaM/go-aes-des/internal/overlap"
+	"github.com/ItakawaM/go-aes-des/pkg/block"
 )
 
 const (

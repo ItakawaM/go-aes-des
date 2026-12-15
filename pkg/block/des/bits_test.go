@@ -1,9 +1,9 @@
-package bits
+package des
 
 import (
 	"testing"
 
-	"github.com/cryptography-class/aes-des-manipulator/internal/testutil"
+	"github.com/ItakawaM/go-aes-des/internal/testutil"
 )
 
 func TestGetBit(t *testing.T) {
@@ -83,7 +83,7 @@ func TestGetBit(t *testing.T) {
 				testutil.AssertPanic(t, recover(), tt.wantPanic)
 			}()
 
-			got := GetBit(tt.x, tt.length, tt.position)
+			got := getBit(tt.x, tt.length, tt.position)
 			testutil.AssertEqual(t, got, tt.want)
 		})
 	}
@@ -149,7 +149,7 @@ func TestPermute(t *testing.T) {
 				testutil.AssertPanic(t, recover(), tt.wantPanic)
 			}()
 
-			got := Permute(tt.x, tt.length, tt.permutation)
+			got := permute(tt.x, tt.length, tt.permutation)
 			testutil.AssertEqual(t, got, tt.want)
 		})
 	}
@@ -164,7 +164,7 @@ func TestPermute(t *testing.T) {
 			testutil.AssertPanic(t, recover(), false)
 		}()
 
-		got := Permute(x, length, permutation)
+		got := permute(x, length, permutation)
 		testutil.AssertEqual(t, got, 0b11111111)
 	})
 }
@@ -253,7 +253,7 @@ func TestLeftRotate(t *testing.T) {
 				testutil.AssertPanic(t, recover(), tt.wantPanic)
 			}()
 
-			got := LeftRotate(tt.x, tt.length, tt.shift)
+			got := leftRotate(tt.x, tt.length, tt.shift)
 			testutil.AssertEqual(t, got, tt.want)
 		})
 	}

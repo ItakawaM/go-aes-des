@@ -1,7 +1,5 @@
 package des
 
-import "github.com/cryptography-class/aes-des-manipulator/internal/bits"
-
 // sBoxLookup is a precomputed lookup table that combines sBoxes and pTable.
 var sBoxLookup [8][64]uint32
 
@@ -14,7 +12,7 @@ func init() {
 			sBoxOut := uint32(sBoxes[box][row*sBoxRowSize+column])
 			shifted := sBoxOut << (28 - 4*box)
 
-			sBoxLookup[box][input] = bits.Permute(shifted, 32, pTable)
+			sBoxLookup[box][input] = permute(shifted, 32, pTable)
 		}
 	}
 }
@@ -29,8 +27,8 @@ func init() {
 	for i := range 8 {
 		for v := range 256 {
 			x := uint64(v) << (56 - 8*i)
-			ipLookup[i][v] = bits.Permute(x, 64, ipTable)
-			ipReverseLookup[i][v] = bits.Permute(x, 64, ipReverseTable)
+			ipLookup[i][v] = permute(x, 64, ipTable)
+			ipReverseLookup[i][v] = permute(x, 64, ipReverseTable)
 		}
 	}
 }

@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"crypto/subtle"
 
-	"github.com/cryptography-class/aes-des-manipulator/pkg/aead"
-	"github.com/cryptography-class/aes-des-manipulator/pkg/block"
+	"github.com/ItakawaM/go-aes-des/pkg/aead"
+	"github.com/ItakawaM/go-aes-des/pkg/block"
 )
 
 // gcmOpener implements aead.Opener for GCM.

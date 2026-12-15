@@ -32,7 +32,6 @@ jobs:
       - name: Vet
         run: go vet ./...
 
-      # Current tests are scoped to pkg and internal as there are no e2e or integration tests yet
       - name: Test
         run: go test ./pkg/... ./internal/... -race -coverprofile=coverage.txt
 

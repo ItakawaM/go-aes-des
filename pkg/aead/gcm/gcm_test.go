@@ -3,11 +3,11 @@ package gcm
 import (
 	"testing"
 
-	"github.com/cryptography-class/aes-des-manipulator/internal/testutil"
-	"github.com/cryptography-class/aes-des-manipulator/pkg/aead"
-	"github.com/cryptography-class/aes-des-manipulator/pkg/block"
-	"github.com/cryptography-class/aes-des-manipulator/pkg/block/aes"
-	"github.com/cryptography-class/aes-des-manipulator/pkg/block/des"
+	"github.com/ItakawaM/go-aes-des/internal/testutil"
+	"github.com/ItakawaM/go-aes-des/pkg/aead"
+	"github.com/ItakawaM/go-aes-des/pkg/block"
+	"github.com/ItakawaM/go-aes-des/pkg/block/aes"
+	"github.com/ItakawaM/go-aes-des/pkg/block/des"
 )
 
 func TestNewGCMSealerOpener(t *testing.T) {

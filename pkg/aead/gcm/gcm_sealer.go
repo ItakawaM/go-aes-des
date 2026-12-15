@@ -4,9 +4,9 @@ import (
 	"crypto/subtle"
 	"encoding/binary"
 
-	"github.com/cryptography-class/aes-des-manipulator/internal/counter"
-	"github.com/cryptography-class/aes-des-manipulator/pkg/aead"
-	"github.com/cryptography-class/aes-des-manipulator/pkg/block"
+	"github.com/ItakawaM/go-aes-des/internal/counter"
+	"github.com/ItakawaM/go-aes-des/pkg/aead"
+	"github.com/ItakawaM/go-aes-des/pkg/block"
 )
 
 // gcmSealer implements aead.Sealer for GCM.

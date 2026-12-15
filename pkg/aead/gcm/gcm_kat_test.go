@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/cryptography-class/aes-des-manipulator/internal/testutil"
-	"github.com/cryptography-class/aes-des-manipulator/pkg/block/aes"
+	"github.com/ItakawaM/go-aes-des/internal/testutil"
+	"github.com/ItakawaM/go-aes-des/pkg/block/aes"
 )
 
 type operation uint8

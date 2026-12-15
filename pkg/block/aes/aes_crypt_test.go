@@ -6,30 +6,30 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/cryptography-class/aes-des-manipulator/internal/testutil"
+	"github.com/ItakawaM/go-aes-des/internal/testutil"
 )
 
 //go:embed testdata/*.rsp
-var TestDataFS embed.FS
+var testDataFS embed.FS
 
 type operation int8
 
 const (
-	Encrypt operation = iota
-	Decrypt
-	Roundtrip
+	encrypt operation = iota
+	decrypt
+	roundtrip
 )
 
 const (
-	Match = "testdata/*.rsp"
+	match = "testdata/*.rsp"
 
-	EncryptSection   = "ENCRYPT"
-	DecryptSection   = "DECRYPT"
-	RoundtripSection = "ROUNDTRIP"
+	encryptSection   = "ENCRYPT"
+	decryptSection   = "DECRYPT"
+	roundtripSection = "ROUNDTRIP"
 )
 
-// TestCase is a single test case for AES Encrypt/Decrypt/Roundtrip.
-type TestCase struct {
+// testCase is a single test case for AES Encrypt/Decrypt/Roundtrip.
+type testCase struct {
 	name      string
 	op        operation
 	key       []byte
@@ -39,8 +39,8 @@ type TestCase struct {
 	wantPanic bool
 }
 
-func ParseKAT(r testutil.Record) (TestCase, error) {
-	var zero TestCase
+func parseKAT(r testutil.Record) (testCase, error) {
+	var zero testCase
 	key, err := r.Hex("KEY", KeyLength128, KeyLength192, KeyLength256)
 	if err != nil {
 		return zero, err
@@ -49,8 +49,8 @@ func ParseKAT(r testutil.Record) (TestCase, error) {
 	var src, want []byte
 	var op operation
 	switch r.Section {
-	case EncryptSection:
-		op = Encrypt
+	case encryptSection:
+		op = encrypt
 		src, err = r.Hex("PLAINTEXT", BlockSize)
 		if err != nil {
 			return zero, err
@@ -61,8 +61,8 @@ func ParseKAT(r testutil.Record) (TestCase, error) {
 			return zero, err
 		}
 
-	case DecryptSection:
-		op = Decrypt
+	case decryptSection:
+		op = decrypt
 		src, err = r.Hex("CIPHERTEXT", BlockSize)
 		if err != nil {
 			return zero, err
@@ -73,8 +73,8 @@ func ParseKAT(r testutil.Record) (TestCase, error) {
 			return zero, err
 		}
 
-	case RoundtripSection:
-		op = Roundtrip
+	case roundtripSection:
+		op = roundtrip
 		src, err = r.Hex("PLAINTEXT", BlockSize)
 		if err != nil {
 			return zero, err
@@ -86,7 +86,7 @@ func ParseKAT(r testutil.Record) (TestCase, error) {
 		return zero, fmt.Errorf("unknown section %q", r.Section)
 	}
 
-	return TestCase{
+	return testCase{
 		name: r.Name,
 		op:   op,
 		key:  key,
@@ -98,11 +98,11 @@ func ParseKAT(r testutil.Record) (TestCase, error) {
 
 func TestKAT(t *testing.T) {
 	folder := &testutil.TestFolder{
-		FS:    &TestDataFS,
-		Match: Match,
+		FS:    &testDataFS,
+		Match: match,
 	}
 
-	for _, tt := range testutil.ParseTests(t, folder, ParseKAT) {
+	for _, tt := range testutil.ParseTests(t, folder, parseKAT) {
 		t.Run(tt.name, func(t *testing.T) {
 			a, err := NewAES(tt.key)
 			if err != nil {
@@ -110,13 +110,13 @@ func TestKAT(t *testing.T) {
 			}
 
 			switch tt.op {
-			case Encrypt:
+			case encrypt:
 				a.Encrypt(tt.dst, tt.src)
 
-			case Decrypt:
+			case decrypt:
 				a.Decrypt(tt.dst, tt.src)
 
-			case Roundtrip:
+			case roundtrip:
 				a.Encrypt(tt.dst, tt.src)
 				a.Decrypt(tt.dst, tt.dst)
 
@@ -129,11 +129,11 @@ func TestKAT(t *testing.T) {
 	}
 }
 
-// OverlapBuffer is used for checking partial overlaps which are not allowed by block.Cipher.
-var OverlapBuffer = []byte{0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff, 0xff}
+// overlapBuffer is used for checking partial overlaps which are not allowed by block.Cipher.
+var overlapBuffer = []byte{0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff, 0xff}
 
-// EdgeCases is a collection of tests that check src and dst.
-var EdgeCases = []TestCase{
+// edgeCases is a collection of tests that check src and dst.
+var edgeCases = []testCase{
 	{
 		name:      "dst size mismatch",
 		key:       []byte{0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f},
@@ -151,13 +151,13 @@ var EdgeCases = []TestCase{
 	{
 		name:      "dst and src partially overlap",
 		key:       []byte{0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f},
-		src:       OverlapBuffer[:16],
-		dst:       OverlapBuffer[1:],
+		src:       overlapBuffer[:16],
+		dst:       overlapBuffer[1:],
 		wantPanic: true,
 	},
 }
 
-func testCrypt(t *testing.T, tests []TestCase, forward bool) {
+func testCrypt(t *testing.T, tests []testCase, forward bool) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			defer func() {
@@ -180,7 +180,7 @@ func testCrypt(t *testing.T, tests []TestCase, forward bool) {
 }
 
 func TestEncrypt(t *testing.T) {
-	tests := []TestCase{
+	tests := []testCase{
 		{
 			// source: https://csrc.nist.gov/files/pubs/fips/197/final/docs/fips-197.pdf
 			name: "KAT 1",
@@ -190,12 +190,12 @@ func TestEncrypt(t *testing.T) {
 			want: []byte{0x69, 0xc4, 0xe0, 0xd8, 0x6a, 0x7b, 0x04, 0x30, 0xd8, 0xcd, 0xb7, 0x80, 0x70, 0xb4, 0xc5, 0x5a},
 		},
 	}
-	tests = append(tests, EdgeCases...)
+	tests = append(tests, edgeCases...)
 	testCrypt(t, tests, true)
 }
 
 func TestDecrypt(t *testing.T) {
-	tests := []TestCase{
+	tests := []testCase{
 		{
 			// source: https://csrc.nist.gov/files/pubs/fips/197/final/docs/fips-197.pdf
 			name: "KAT 1",
@@ -205,6 +205,6 @@ func TestDecrypt(t *testing.T) {
 			want: []byte{0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff},
 		},
 	}
-	tests = append(tests, EdgeCases...)
+	tests = append(tests, edgeCases...)
 	testCrypt(t, tests, false)
 }

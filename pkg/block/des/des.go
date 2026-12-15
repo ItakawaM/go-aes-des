@@ -5,9 +5,8 @@ import (
 	"encoding/binary"
 	"fmt"
 
-	"github.com/cryptography-class/aes-des-manipulator/internal/bits"
-	"github.com/cryptography-class/aes-des-manipulator/internal/overlap"
-	"github.com/cryptography-class/aes-des-manipulator/pkg/block"
+	"github.com/ItakawaM/go-aes-des/internal/overlap"
+	"github.com/ItakawaM/go-aes-des/pkg/block"
 )
 
 const (
@@ -43,7 +42,7 @@ func NewDES(key []byte) (block.Cipher, error) {
 	// binary.BigEndian.Uint64 and binary.BigEndian.PutUint64 are exceptionally fast
 	// at byte to uint64 and vice-versa conversions
 	keyBits := binary.BigEndian.Uint64(key)
-	keyBits = bits.Permute(keyBits, 64, pc1Table)
+	keyBits = permute(keyBits, 64, pc1Table)
 
 	// we do not verify the parity bits
 
@@ -52,11 +51,11 @@ func NewDES(key []byte) (block.Cipher, error) {
 
 	var out des
 	for i, shift := range shiftSchedule {
-		left = bits.LeftRotate(left, 28, shift)
-		right = bits.LeftRotate(right, 28, shift)
+		left = leftRotate(left, 28, shift)
+		right = leftRotate(right, 28, shift)
 
 		// concatenate the values and run them through pc2
-		subkey := bits.Permute((uint64(left)<<28)|uint64(right), 56, pc2Table)
+		subkey := permute((uint64(left)<<28)|uint64(right), 56, pc2Table)
 		out.enc[i] = subkey
 		out.dec[15-i] = subkey
 	}

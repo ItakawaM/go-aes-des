@@ -3,7 +3,7 @@ package padding
 import (
 	"testing"
 
-	"github.com/cryptography-class/aes-des-manipulator/internal/testutil"
+	"github.com/ItakawaM/go-aes-des/internal/testutil"
 )
 
 func TestPKCS7Pad(t *testing.T) {
@@ -94,7 +94,7 @@ func TestPKCS7Unpad(t *testing.T) {
 		{
 			name:      "valid padding 4",
 			data:      []byte{9, 8, 7, 6, 5, 4, 2, 2},
-			blockSize: 8,
+			blockSize: 2,
 			want:      []byte{9, 8, 7, 6, 5, 4},
 		},
 		{
@@ -156,47 +156,5 @@ func TestPKCS7Unpad(t *testing.T) {
 }
 
 func TestPKS7RoundTrip(t *testing.T) {
-	tests := []struct {
-		name      string
-		data      []byte
-		blockSize int
-	}{
-		{
-			name:      "valid padding 1",
-			data:      []byte{1, 3, 2, 2},
-			blockSize: 8,
-		},
-		{
-			name:      "valid padding 1",
-			data:      []byte{1, 3, 2, 2},
-			blockSize: 4,
-		},
-		{
-			name:      "valid padding 1",
-			data:      []byte{1, 3, 2, 2},
-			blockSize: 2,
-		},
-		{
-			name:      "valid padding 1",
-			data:      []byte{1, 2},
-			blockSize: 3,
-		},
-		{
-			name:      "valid padding 1",
-			data:      []byte{},
-			blockSize: 15,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			pad := PKCS7Pad(tt.data, tt.blockSize)
-			got, err := PKCS7Unpad(pad, tt.blockSize)
-			if err != nil {
-				t.Fatalf("PKCS7Unpad() error = %v", err)
-			}
-
-			testutil.AssertDeepEqual(t, got, tt.data)
-		})
-	}
+	testPadRountrip(t, "PKCS7", PKCS7Pad, PKCS7Unpad)
 }

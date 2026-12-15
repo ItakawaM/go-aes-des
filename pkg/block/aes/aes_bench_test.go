@@ -20,7 +20,7 @@ var implementations = []implementation{
 	},
 	{
 		name: "custom",
-		new:  func(key []byte) (block.Cipher, error) { return NewAES(key) },
+		new:  NewAES,
 	},
 }
 

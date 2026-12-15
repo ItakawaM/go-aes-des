@@ -14,7 +14,7 @@ type implementation struct {
 
 var implementations = []implementation{
 	{"crypto", func(key []byte) (block.Cipher, error) { return std.NewCipher(key) }},
-	{"custom", func(key []byte) (block.Cipher, error) { return NewDES(key) }},
+	{"custom", NewDES},
 }
 
 var (

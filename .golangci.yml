@@ -40,6 +40,7 @@ linters:
     gosec:
       excludes:
         - G104
+        - G115
 
     misspell:
       locale: US

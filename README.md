@@ -6,6 +6,7 @@
 [![Go Reference](https://img.shields.io/badge/go.dev-reference-blue?style=for-the-badge)](https://pkg.go.dev/github.com/ItakawaM/go-aes-des)
 [![Codecov](https://img.shields.io/codecov/c/github/ItakawaM/go-aes-des/main.svg?style=for-the-badge)](https://codecov.io/gh/ItakawaM/go-aes-des)
 [![License](https://img.shields.io/github/license/ItakawaM/go-aes-des?style=for-the-badge)](LICENSE)
+[![Powered By: GoReleaser](https://img.shields.io/badge/powered%20by-goreleaser-green.svg?style=for-the-badge)](https://github.com/goreleaser)
 
 <p align="center"><img src="README/logo.svg" alt="go-aes-des Logo"></p>
 
